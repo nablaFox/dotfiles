@@ -4,7 +4,9 @@ xorg-xinit
 xdotool
 
 # window manager
-i3
+i3-wm
+i3lock-color
+i3-resurrect
 
 # display manager
 sddm
@@ -17,7 +19,7 @@ picom
 
 # shell
 zsh
-oh-my-zsh
+oh-my-zsh-git
 zsh-autosuggestions
 zsh-syntax-highlighting
 
@@ -61,13 +63,14 @@ zathura-pdf-poppler
 slop
 xclip
 ffcast
-neofetch
 ripgrep
 fzf
 neofetch
 yt-dlp
 youtube-viewer
 unzip
+stow
+jq
 
 # browser
 chromium

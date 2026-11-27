@@ -4,6 +4,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 SCRIPT_DIR="$HOME/.dotfiles"
+REPO="${1:-nablaFox/dotfiles}"
 
 function bprint() {
   echo -e "\e[1;34m$1\e[0m"
@@ -23,7 +24,7 @@ function main() {
   fi
 
   bprint "Cloning dotfiles"
-  git clone https://github.com/nablaFox/dotfiles "$SCRIPT_DIR"
+  git clone --branch main "https://github.com/$REPO.git" "$SCRIPT_DIR"
 
   aurhelper=""
 
@@ -75,11 +76,9 @@ function main() {
   sudo cp /usr/share/sddm/themes/sddm-flower-theme/Fonts/* /usr/share/fonts/
   sudo cp "$SCRIPT_DIR/sddm/background.jpg" /usr/share/sddm/themes/sddm-flower-theme/Backgrounds/background.jpg
   sudo cp "$SCRIPT_DIR/sddm/theme.conf" /usr/share/sddm/themes/sddm-flower-theme/theme.conf
-  echo "[Theme]
-    Current=sddm-flower-theme" | sudo tee /etc/sddm.conf
-
-  bprint "Copying useful scripts"
-  sudo cp "$SCRIPT_DIR"/scripts/* /usr/local/bin
+  sudo mkdir -p /etc/sddm.conf.d
+  printf '%s\n' '[Theme]' 'Current=sddm-flower-theme' |
+    sudo tee /etc/sddm.conf.d/90-dotfiles-theme.conf >/dev/null
 
   bprint "Setting shell to zsh"
   sudo chsh -s "$(which zsh)" "${SUDO_USER:-$USER}"

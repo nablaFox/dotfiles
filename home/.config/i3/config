@@ -12,10 +12,8 @@ exec --no-startup-id xrandr --mode 1920x1080 --output HDMI-1 --rate 75
 
 # Startup Applications
 exec_always --no-startup-id picom &
-exec_always --no-startup-id mpd &
 exec_always --no-startup-id dunst &
 exec_always feh --no-fehbg --bg-scale --no-startup-id $HOME/Pictures/wallpapers/background.jpg
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
 
 # Window Appearance
 client.focused #e7e6fc #e7e6fc #F8F8F2 #e7e6fc #e7e6fc
@@ -76,6 +74,7 @@ bindsym $mod+t exec --no-startup-id i3-resurrect restore
 bindsym $mod+y exec --no-startup-id i3-resurrect save
 
 # System Controls
+bindsym $mod+i exec --no-startup-id lock
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+r restart
 bindsym $mod+Escape exec "i3-nagbar -t warning -m 'You Sure?' -B 'Yeah' 'i3-msg exit'"

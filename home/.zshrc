@@ -7,15 +7,15 @@ export PAGER=less
 export MANPAGER=less
 
 # oh-my-zsh
-export ZSH_CUSTOM="$HOME/.config/oh-my-zsh/"
+export ZSH=/usr/share/oh-my-zsh
+export ZSH_CUSTOM="$HOME/.config/oh-my-zsh"
 
 export ZSH_THEME=theme
 
 plugins=(git)
 
-source ~/.oh-my-zsh/oh-my-zsh.sh
-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source "$ZSH/oh-my-zsh.sh"
+source "$ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
 
 # git
 alias g="git"
@@ -45,9 +45,9 @@ alias gupdatef="gaa && gpo -f"
 
 # ricing
 alias dots='git -C "$HOME/.dotfiles"'
-alias cfz='nvim ~/.zshrc && source ~/.zshrc'
-alias cfn='nvim ~/.config/nvim'
-alias cfi='nvim ~/.config/i3'
+alias cfz='nvim ~/.dotfiles/home/.zshrc && source ~/.zshrc'
+alias cfn='nvim ~/.dotfiles/home/.config/nvim'
+alias cfi='nvim ~/.dotfiles/home/.config/i3'
 
 # youtube
 alias ytdl="yt-dlp --compat-options youtube-dl -f 'bestvideo+bestaudio' -o '$HOME/Videos/Youtube/%(title)s.%(ext)s'"
@@ -107,8 +107,7 @@ alias ....="cd ../.."
 alias ......="cd ../../.."
 alias ........="cd ../../../.."
 
-# custom paths
-export PATH=$PATH:~/bin
+# custom scripts path
 export PATH=$PATH:~/.local/bin
 
 # bun
@@ -132,3 +131,6 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # local overrides
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# zsh syntax highlighting
+source "$ZSH/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh"

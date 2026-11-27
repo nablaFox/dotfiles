@@ -14,9 +14,8 @@
 - Top bar: [eww](https://github.com/elkowar/eww)
 - App launcher: [rofi](https://github.com/davatorium/rofi)
 
-Check [packages.lst](packages.lst) to see all the dependencies, and the [dots
-branch](https://github.com/nablaFox/dotfiles/tree/dots) for actual config
-files.
+Check [packages.txt](packages.txt) for all dependencies and the
+[home/](home/) directory for the actual config files.
 
 ### Installation
 
@@ -28,7 +27,7 @@ curl -fsSL https://raw.githubusercontent.com/nablaFox/dotfiles/main/install.sh |
 ```
 
 As always, read the [install script](https://github.com/nablaFox/dotfiles/blob/main/install.sh) 
-before running it. It's short and easy to follow.
+before running it. I've kept it short and easy to follow.
 
 ### Keybindings
 
@@ -90,10 +89,12 @@ dots commit -m "updated zshrc"
 dots push origin main
 ```
 
-4. On a fresh system, run the installation script from your own repository: 
+4. On a fresh system, set `repo` to your fork's `owner/repo` and run the installer.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/you/dotfiles/main/install.sh | bash
+```bash
+repo=you/dotfiles
+curl -fsSL "https://raw.githubusercontent.com/$repo/main/install.sh" |
+  bash -s -- "$repo"
 ```
 
 If you already have a working installation and just want to restore your config
