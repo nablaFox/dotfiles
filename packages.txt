@@ -80,3 +80,4 @@ papirus-icon-theme
 
 # fonts
 ttf-cascadia-code-nerd
+ttf-roboto-mono-nerd
