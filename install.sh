@@ -56,7 +56,7 @@ while read -r pkg; do
 
   $aurhelper --noconfirm --needed -S "$pkg"
 
-done <"$SCRIPT_DIR/packages.lst"
+done <"$SCRIPT_DIR/packages.txt"
 
 bprint "Cloning dotfiles"
 git clone --bare --branch dots https://github.com/nablaFox/dotfiles "$HOME/.dotfiles"
