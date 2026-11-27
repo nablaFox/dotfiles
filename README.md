@@ -14,9 +14,9 @@
 - Top bar: [eww](https://github.com/elkowar/eww)
 - App launcher: [rofi](https://github.com/davatorium/rofi)
 
-Check [packages.lst](packages.lst) to see all the dependencies, and the
-[dots branch](https://github.com/nablaFox/dotfiles/tree/dots) for the actual
-configuration files.
+Check [packages.lst](packages.lst) to see all the dependencies, and the [dots
+branch](https://github.com/nablaFox/dotfiles/tree/dots) for actual config
+files.
 
 ### Installation
 
@@ -62,24 +62,25 @@ To edit/add/see other keybindings, check `~/.config/i3` or run `cfi`.
 
 ### Version control
 
-The installation script will create a bare repository inside `~/.dotfiles`.
-This is useful if you want to manage your dotfiles with git.
+The installation script creates a bare Git repository inside
+`~/.dotfiles` and removes the original remote, allowing you to
+version your configuration independently.
 
 For example:
 
-1. Link your remote repository:
+1. Link repo to your remote:
 
 ```sh
-dots remote add origin git@github.com:username/dotfiles-repo.git
+dots remote add origin git@github.com:you/dotfiles.git
 ```
 
-2. Make some changes:
+2. Make some changes locally:
 
 ```sh
-rice ~/.zshrc
+nv ~/.zshrc
 ```
 
-3. Stage and commit changes:
+3. Stage, commit, push:
 
 ```sh
 dots add ~/.zshrc
@@ -87,11 +88,11 @@ dots commit -m "updated .zshrc"
 dots push origin main
 ```
 
-On a new system you can restore your dotfiles by running:
+4. On a new system restore everything by running:
 
 ```sh
-git clone --bare git@github.com:username/dotfiles-repo.git your-dotfiles-path
-alias dots='git --git-dir=$HOME/your-dotfiles-path/ --work-tree=$HOME'
+git clone --bare git@github.com:you/dotfiles.git ~/dotfiles
+alias dots='git --git-dir=$HOME/dotfiles/ --work-tree=$HOME'
 dots config --local status.showUntrackedFiles no
 dots checkout
 ```
