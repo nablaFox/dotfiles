@@ -13,6 +13,8 @@
 - Terminal Emulator: [kitty](https://sw.kovidgoyal.net/kitty/)
 - Top bar: [eww](https://github.com/elkowar/eww)
 - App launcher: [rofi](https://github.com/davatorium/rofi)
+- GTK Theme: [Graphite Dark](https://github.com/vinceliuice/Graphite-gtk-theme)
+- Qt Theme: [GraphiteDark for Kvantum](https://github.com/vinceliuice/Graphite-kde-theme/tree/main/Kvantum/Graphite)
 
 Check [packages.txt](packages.txt) for all dependencies and the
 [home/](home/) directory for the actual config files.

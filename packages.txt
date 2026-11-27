@@ -51,6 +51,9 @@ ffmpegthumbnailer
 # media player
 mpv
 
+# audio manager
+pavucontrol
+
 # nvim
 nvim
 python-neovim
@@ -79,6 +82,10 @@ chromium
 
 # icons theme
 papirus-icon-theme
+
+# Qt theme
+kvantum
+kvantum-qt5
 
 # fonts
 ttf-cascadia-code-nerd

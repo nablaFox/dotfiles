@@ -63,13 +63,22 @@ function main() {
 
   done <"$SCRIPT_DIR/packages.txt"
 
-  bprint "Linking dotfiles"
-  stow --dir="$SCRIPT_DIR" --target="$HOME" home
-
   bprint "Installing gtk-theme"
   git clone https://github.com/vinceliuice/Graphite-gtk-theme "$HOME/gtk-theme"
-  "$HOME"/gtk-theme/install.sh -c dark --tweaks darker rimless
+  "$HOME"/gtk-theme/install.sh --libadwaita -c dark --tweaks rimless
   rm -rf "$HOME/gtk-theme"
+
+  bprint "Installing qt-theme"
+  (
+    qt_theme_tmp=$(mktemp -d)
+    trap 'rm -rf -- "$qt_theme_tmp"' EXIT
+    qt_theme_url="https://raw.githubusercontent.com/vinceliuice/Graphite-kde-theme/main/Kvantum/Graphite/GraphiteDark"
+    qt_theme_dir="$HOME/.themes/GraphiteDark/Kvantum"
+
+    curl -fsSL --fail-early --remote-name-all --output-dir "$qt_theme_tmp" \
+      "$qt_theme_url".{kvconfig,svg}
+    install -Dm644 -t "$qt_theme_dir" "$qt_theme_tmp"/GraphiteDark.{kvconfig,svg}
+  )
 
   bprint "Installing sddm theme"
   sudo git clone https://github.com/keyitdev/sddm-flower-theme.git /usr/share/sddm/themes/sddm-flower-theme
@@ -79,6 +88,9 @@ function main() {
   sudo mkdir -p /etc/sddm.conf.d
   printf '%s\n' '[Theme]' 'Current=sddm-flower-theme' |
     sudo tee /etc/sddm.conf.d/90-dotfiles-theme.conf >/dev/null
+
+  bprint "Linking dotfiles"
+  stow --dir="$SCRIPT_DIR" --target="$HOME" home
 
   bprint "Setting shell to zsh"
   sudo chsh -s "$(which zsh)" "${SUDO_USER:-$USER}"
