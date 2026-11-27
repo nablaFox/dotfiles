@@ -23,11 +23,12 @@ files.
 > [!CAUTION]
 > The following script is intended to be run after a minimal Arch installation. <br>
 
-```sh
-git clone https://github.com/nablaFox/dotfiles
-dotfiles/install.sh
-reboot
+```bash
+curl -fsSL https://raw.githubusercontent.com/nablaFox/dotfiles/main/install.sh | bash
 ```
+
+As always, read the [install script](https://github.com/nablaFox/dotfiles/blob/main/install.sh) 
+before running it. It's short and easy to follow.
 
 ### Keybindings
 
@@ -62,16 +63,17 @@ To edit/add/see other keybindings, check `~/.config/i3` or run `cfi`.
 
 ### Version control
 
-The installation script creates a bare Git repository inside
-`~/.dotfiles` and removes the original remote, allowing you to
-version your configuration independently.
+During installation, this repository is cloned into `~/.dotfiles`, and [GNU
+Stow](https://www.gnu.org/software/stow) creates symbolic links from your home
+directory to the configuration files inside `~/.dotfiles/home`.
 
-For example:
+To make these dotfiles your own and keep track of your changes follow these
+steps:
 
-1. Link repo to your remote:
+1. Set your own remote:
 
 ```sh
-dots remote add origin git@github.com:you/dotfiles.git
+dots remote set-url origin git@github.com:you/dotfiles.git
 ```
 
 2. Make some changes locally:
@@ -83,26 +85,27 @@ nv ~/.zshrc
 3. Stage, commit, push:
 
 ```sh
-dots add ~/.zshrc
-dots commit -m "updated .zshrc"
+dots add home/.zshrc
+dots commit -m "updated zshrc"
 dots push origin main
 ```
 
-4. On a new system restore everything by running:
+4. On a fresh system, run the installation script from your own repository: 
 
 ```sh
-git clone --bare git@github.com:you/dotfiles.git ~/dotfiles
-alias dots='git --git-dir=$HOME/dotfiles/ --work-tree=$HOME'
-dots config --local status.showUntrackedFiles no
-dots checkout
+curl -fsSL https://raw.githubusercontent.com/you/dotfiles/main/install.sh | bash
 ```
 
-### Work in progress
+If you already have a working installation and just want to restore your config
+files, clone and stow them:
 
-- top bar update
-- rofi replaced by eww widget
-- custom sddm theme
-- handling optional packages
+```sh
+git clone git@github.com:you/dotfiles.git ~/.dotfiles
+stow --dir="$HOME/.dotfiles" --target="$HOME" home
+```
+
+The `dots` alias is simply shorthand for `git -C "$HOME/.dotfiles"`. For a full
+list of aliases, see `~/.zshrc` (or open it with `cfz`).
 
 ### Credits
 

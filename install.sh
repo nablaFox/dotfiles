@@ -3,7 +3,7 @@
 set -euo pipefail
 IFS=$'\n\t'
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$HOME/.dotfiles"
 
 function bprint() {
   echo -e "\e[1;34m$1\e[0m"
@@ -13,82 +13,81 @@ function gprint() {
   echo -e "\e[1;32m$1\e[0m"
 }
 
-bprint "Updating system"
-sudo pacman --noconfirm --needed -Syu
+function main() {
+  bprint "Updating system"
+  sudo pacman --noconfirm --needed -Syu
 
-if ! command -v git &>/dev/null; then
-  bprint "Installing git"
-  sudo pacman --noconfirm --needed -S git
-fi
-
-aurhelper=""
-
-until [ "$aurhelper" = "yay" ] || [ "$aurhelper" = "paru" ]; do
-  printf 'AUR helper to use? (yay or paru): '
-
-  if ! IFS= read -r aurhelper; then
-    printf '\nNo input detected. Exiting.\n' >&2
-    exit 1
+  if ! command -v git &>/dev/null; then
+    bprint "Installing git"
+    sudo pacman --noconfirm --needed -S git
   fi
 
-  case "$aurhelper" in
-  yay | paru)
-    bprint "Installing $aurhelper"
-    git clone https://aur.archlinux.org/"$aurhelper".git "$HOME/$aurhelper"
-    (cd "$HOME/$aurhelper" && makepkg --noconfirm -si --syncdeps)
-    rm -rf "$HOME/$aurhelper"
-    ;;
-  *)
-    printf '  → Invalid choice: %q\n' "$aurhelper"
-    ;;
-  esac
-done
+  bprint "Cloning dotfiles"
+  git clone https://github.com/nablaFox/dotfiles "$SCRIPT_DIR"
 
-bprint "Installing packages"
+  aurhelper=""
 
-while read -r pkg; do
-  [[ -z "$pkg" ]] && continue
+  until [ "$aurhelper" = "yay" ] || [ "$aurhelper" = "paru" ]; do
+    printf 'AUR helper to use? (yay or paru): '
 
-  if [[ "$pkg" =~ ^# ]]; then
-    gprint "── Installing ${pkg#\# } ──"
-    continue
-  fi
+    if ! IFS= read -r aurhelper; then
+      printf '\nNo input detected. Exiting.\n' >&2
+      exit 1
+    fi
 
-  $aurhelper --noconfirm --needed -S "$pkg"
+    case "$aurhelper" in
+    yay | paru)
+      bprint "Installing $aurhelper"
+      git clone https://aur.archlinux.org/"$aurhelper".git "$HOME/$aurhelper"
+      (cd "$HOME/$aurhelper" && makepkg --noconfirm -si --syncdeps)
+      rm -rf "$HOME/$aurhelper"
+      ;;
+    *)
+      printf '  → Invalid choice: %q\n' "$aurhelper"
+      ;;
+    esac
+  done
 
-done <"$SCRIPT_DIR/packages.txt"
+  bprint "Installing packages"
 
-bprint "Cloning dotfiles"
-git clone --bare --branch dots https://github.com/nablaFox/dotfiles "$HOME/.dotfiles"
+  while read -r pkg; do
+    [[ -z "$pkg" ]] && continue
 
-dots() {
-  git --git-dir="$HOME/.dotfiles/" --work-tree="$HOME" "$@"
-}
+    if [[ "$pkg" =~ ^# ]]; then
+      gprint "── Installing ${pkg#\# } ──"
+      continue
+    fi
 
-dots config --local status.showUntrackedFiles no
-dots remote remove origin
-dots checkout
+    $aurhelper --noconfirm --needed -S "$pkg"
 
-bprint "Installing gtk-theme"
-git clone https://github.com/vinceliuice/Graphite-gtk-theme "$HOME/gtk-theme"
-"$HOME"/gtk-theme/install.sh -c dark --tweaks darker rimless
-rm -rf "$HOME/gtk-theme"
+  done <"$SCRIPT_DIR/packages.txt"
 
-bprint "Installing sddm theme"
-sudo git clone https://github.com/keyitdev/sddm-flower-theme.git /usr/share/sddm/themes/sddm-flower-theme
-sudo cp /usr/share/sddm/themes/sddm-flower-theme/Fonts/* /usr/share/fonts/
-sudo cp "$SCRIPT_DIR/sddm/background.jpg" /usr/share/sddm/themes/sddm-flower-theme/Backgrounds/background.jpg
-sudo cp "$SCRIPT_DIR/sddm/theme.conf" /usr/share/sddm/themes/sddm-flower-theme/theme.conf
-echo "[Theme]
+  bprint "Linking dotfiles"
+  stow --dir="$SCRIPT_DIR" --target="$HOME" home
+
+  bprint "Installing gtk-theme"
+  git clone https://github.com/vinceliuice/Graphite-gtk-theme "$HOME/gtk-theme"
+  "$HOME"/gtk-theme/install.sh -c dark --tweaks darker rimless
+  rm -rf "$HOME/gtk-theme"
+
+  bprint "Installing sddm theme"
+  sudo git clone https://github.com/keyitdev/sddm-flower-theme.git /usr/share/sddm/themes/sddm-flower-theme
+  sudo cp /usr/share/sddm/themes/sddm-flower-theme/Fonts/* /usr/share/fonts/
+  sudo cp "$SCRIPT_DIR/sddm/background.jpg" /usr/share/sddm/themes/sddm-flower-theme/Backgrounds/background.jpg
+  sudo cp "$SCRIPT_DIR/sddm/theme.conf" /usr/share/sddm/themes/sddm-flower-theme/theme.conf
+  echo "[Theme]
     Current=sddm-flower-theme" | sudo tee /etc/sddm.conf
 
-bprint "Copying useful scripts"
-sudo cp "$SCRIPT_DIR"/scripts/* /usr/local/bin
+  bprint "Copying useful scripts"
+  sudo cp "$SCRIPT_DIR"/scripts/* /usr/local/bin
 
-bprint "Setting shell to zsh"
-sudo chsh -s "$(which zsh)" "${SUDO_USER:-$USER}"
+  bprint "Setting shell to zsh"
+  sudo chsh -s "$(which zsh)" "${SUDO_USER:-$USER}"
 
-bprint "Wrapping up"
-sudo systemctl enable sddm.service
+  bprint "Wrapping up"
+  sudo systemctl enable sddm.service
 
-gprint "All done! You can now reboot your system."
+  gprint "All done! Reboot your system and enjoy."
+}
+
+main </dev/tty

@@ -1,0 +1,20 @@
+---
+Language: Cpp
+BasedOnStyle: Chromium
+
+IndentWidth: 4
+AccessModifierOffset: -4
+DerivePointerAlignment: false
+PointerAlignment: Left
+ColumnLimit: 120
+MaxEmptyLinesToKeep: 1
+SortIncludes: false
+AlwaysBreakTemplateDeclarations: true
+---
+
+---
+Language: C
+BasedOnStyle: Google
+
+IndentWidth: 4
+---
