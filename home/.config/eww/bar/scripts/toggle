@@ -1,47 +1,15 @@
-#!/bin/bash
+#!/bin/sh
 
-windows=("controlpanel" "powermenu")
-
-is_closed() {
-    eww get $1 | grep -q "false"
-    return $?
-}
-
-open() {
-	eww update $1="true"
-	eww open "$1"
-}
-
-close() {	
-	eww update $1="false"
-	eww close "$1"
-}
-
-close_rest() {
-	for window in "${windows[@]}"; do
-		if [[ "$window" != "$1" ]]; then
-			if ! is_closed "$window"; then
-				close "$window"
-			fi
-		fi
-	done
-}
-
-toggle() {
-    if is_closed "$1"; then
-		open $1
-		close_rest $1
-    else
-		close $1
-    fi
-}
-
-case $1 in
-    "controlpanel")
-        toggle "controlpanel"
-        ;;
-    "powermenu")
-        toggle "powermenu"
-        ;;
+case "$1" in
+    controlpanel) other=powermenu ;;
+    powermenu) other=controlpanel ;;
+    *) exit 1 ;;
 esac
 
+eww open --toggle "$1" || exit 1
+if eww active-windows | grep -Fxq "$1: $1"; then
+    eww close "$other" 2>/dev/null
+    eww update "$1=true" "$other=false"
+else
+    eww update "$1=false"
+fi

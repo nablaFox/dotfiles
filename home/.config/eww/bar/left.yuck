@@ -1,15 +1,13 @@
-(deflisten workspaces "bar/scripts/workspaces")
-
 (defwidget launcher [icon]
 	(box :class "bar-wrapper launcher-icon"
 	 (eventbox :cursor "pointer" :onclick "rofi -show drun -no-default-config -config ~/.config/rofi/main.rasi &" icon )))
 
-(defwidget workspace [class ws icon]
-	(eventbox :class "workspace" :cursor "pointer" 
-		(button :class "${class}" :onclick "notify-send ${ws}" icon)))
-
 (defwidget workspaces []
-	(literal :content workspaces :valign "center"))
+	(box :class "bar-wrapper workspaces-container" :spacing 10 :valign "center"
+		(for ws in {desktop.workspaces}
+			(eventbox :class "workspace" :cursor "pointer"
+				(button :class "workspace workspace-${ws.state}" :onclick "i3-msg workspace number ${ws.num}"
+					{ws.state == "focused" ? "" : ""})))))
 
 (defwidget left []
 	(box :class "workspaces" :space-evenly false :valign "center" :spacing 10

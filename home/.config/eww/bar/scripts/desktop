@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import i3ipc
+from PIL import Image
+from Xlib import Xatom, display, error
+
+ICON_SIZE = 25
+FALLBACK = Path(__file__).resolve().parents[1] / "assets/icon_fallback.png"
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "eww/icons"
+
+
+def workspaces(i3):
+    states = {
+        ws.num: "focused" if ws.focused else "occupied"
+        for ws in i3.get_workspaces()
+        if ws.num > 0
+    }
+    return [
+        {"num": n, "state": states.get(n, "empty")}
+        for n in range(1, max(states, default=1) + 1)
+    ]
+
+
+def icon_sizes(pixels):
+    data = memoryview(pixels)
+    while len(data) >= 2:
+        width, height = data[:2]
+        end = 2 + width * height
+        if end > len(data):
+            break
+        if width and height:
+            yield (width, height), data[2:end]
+        data = data[end:]
+
+
+def cached_icon(data):
+    icons = dict(icon_sizes(data))
+    if not icons:
+        return FALLBACK
+    size = min(icons, key=lambda s: (min(s) < ICON_SIZE, abs(max(s) - ICON_SIZE)))
+    pixels = icons[size]
+    path = CACHE / f"{size[0]}x{size[1]}-{hashlib.sha256(pixels).hexdigest()}.png"
+    if not path.exists():
+        mode = "BGRA" if sys.byteorder == "little" else "ARGB"
+        image = Image.frombytes("RGBA", size, pixels, "raw", mode)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(f".{os.getpid()}.tmp")
+        image.resize((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS).save(temp, "PNG")
+        temp.replace(path)
+    return path
+
+
+def active_icon(i3):
+    focused = i3.get_tree().find_focused()
+    if focused and focused.window:
+        window = x11.create_resource_object("window", focused.window)
+        try:
+            prop = window.get_full_property(icon_atom, Xatom.CARDINAL)
+            if prop and prop.format == 32:
+                return cached_icon(prop.value)
+        except (error.BadWindow, OSError):
+            pass
+    return FALLBACK
+
+
+def publish(i3, _):
+    state = {"workspaces": workspaces(i3), "icon": str(active_icon(i3))}
+    print(json.dumps(state), flush=True)
+
+
+if __name__ == "__main__":
+    x11 = display.Display()
+    icon_atom = x11.intern_atom("_NET_WM_ICON")
+    i3 = i3ipc.Connection(auto_reconnect=True)
+    for event in ("tick", "workspace", "window::focus", "window::close"):
+        i3.on(event, publish)
+    i3.main()

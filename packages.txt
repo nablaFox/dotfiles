@@ -26,8 +26,13 @@ zsh-syntax-highlighting
 # terminal emulator
 kitty
 
+# python
+python
+
 # top bar
 eww
+python-i3ipc
+python-xlib
 
 # app launcher
 rofi
@@ -45,9 +50,6 @@ ffmpegthumbnailer
 
 # media player
 mpv
-
-# python
-python
 
 # nvim
 nvim

@@ -1,5 +1,0 @@
-#!/bin/bash
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FALLBACK_ICON_PATH="$HOME/.config/eww/bar/assets/icon_fallback.png"
-
-"$DIR/capture_icon" || echo "$FALLBACK_ICON_PATH"
