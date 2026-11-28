@@ -1,4 +1,4 @@
-## dotfiles
+# dotfiles
 
 ![first screenshot](docs/screen_1.png)
 
@@ -16,10 +16,9 @@
 - GTK Theme: [Graphite Dark](https://github.com/vinceliuice/Graphite-gtk-theme)
 - Qt Theme: [GraphiteDark for Kvantum](https://github.com/vinceliuice/Graphite-kde-theme/tree/main/Kvantum/Graphite)
 
-Check [packages.txt](packages.txt) for all dependencies and the
-[home/](home/) directory for the actual config files.
+See [packages.txt](packages.txt) for dependencies and [home/](home/) for configs.
 
-### Installation
+## Installation
 
 > [!CAUTION]
 > The following script is intended to be run after a minimal Arch installation. <br>
@@ -28,10 +27,10 @@ Check [packages.txt](packages.txt) for all dependencies and the
 curl -fsSL https://raw.githubusercontent.com/nablaFox/dotfiles/main/install.sh | bash
 ```
 
-As always, read the [install script](https://github.com/nablaFox/dotfiles/blob/main/install.sh) 
-before running it. I've kept it short and easy to follow.
+Give [install.sh](https://github.com/nablaFox/dotfiles/blob/main/install.sh) a
+quick read before running it.
 
-### Keybindings
+## Keybindings
 
 |Keys|Action|
 |:----|:----|
@@ -48,7 +47,7 @@ before running it. I've kept it short and easy to follow.
 |<kbd>Win</kbd> + <kbd>n</kbd>|Switch to workspace n|
 |<kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>n</kbd>|Move focused window to workspace n|
 |<kbd>Win</kbd> + <kbd>Space</kbd>|Toggle between tiling/floating|
-|<kbd>Win</kbd> + <kbd>I</kbd>|Lock the screen|
+|<kbd>Win</kbd> + <kbd>I</kbd>|Lock screen|
 |<kbd>Win</kbd> + <kbd>O</kbd>|Open top bar|
 |<kbd>Win</kbd> + <kbd>P</kbd>|Close top bar|
 |<kbd>Win</kbd> + <kbd>Return</kbd>|Open kitty|
@@ -62,11 +61,11 @@ before running it. I've kept it short and easy to follow.
 
 To edit/add/see other keybindings, check `~/.config/i3` or run `cfi`.
 
-### Version control
+## Version control
 
-During installation, this repository is cloned into `~/.dotfiles`, and [GNU
-Stow](https://www.gnu.org/software/stow) creates symbolic links from your home
-directory to the configuration files inside `~/.dotfiles/home`.
+Setup clones this repo into `~/.dotfiles` and uses 
+[GNU Stow](https://www.gnu.org/software/stow) to symlink 
+configs from `~/.dotfiles/home` into your home directory.
 
 To make these dotfiles your own and keep track of your changes follow these
 steps:
@@ -91,13 +90,8 @@ dots commit -m "updated zshrc"
 dots push origin main
 ```
 
-4. On a fresh system, set `repo` to your fork's `owner/repo` and run the installer.
-
-```bash
-repo=you/dotfiles
-curl -fsSL "https://raw.githubusercontent.com/$repo/main/install.sh" |
-  bash -s -- "$repo"
-```
+4. Set `REPO` in [`install.sh`](install.sh) to `you/dotfiles`, then commit and push.
+   For fresh installs, run [this command](#installation) with your repo in its URL.
 
 If you already have a working installation and just want to restore your config
 files, clone and stow them:
@@ -107,8 +101,8 @@ git clone git@github.com:you/dotfiles.git ~/.dotfiles
 stow --dir="$HOME/.dotfiles" --target="$HOME" home
 ```
 
-The `dots` alias is simply shorthand for `git -C "$HOME/.dotfiles"`. For a full
-list of aliases, see `~/.zshrc` (or open it with `cfz`).
+`dots` is short for `git -C "$HOME/.dotfiles"`. See all aliases in `~/.zshrc`
+(or run `cfz`).
 
 ### Credits
 

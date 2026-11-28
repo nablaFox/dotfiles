@@ -4,7 +4,7 @@ set -euo pipefail
 IFS=$'\n\t'
 
 SCRIPT_DIR="$HOME/.dotfiles"
-REPO="${1:-nablaFox/dotfiles}"
+REPO="nablaFox/dotfiles" # Change this to your fork's owner/repo.
 
 function bprint() {
   echo -e "\e[1;34m$1\e[0m"
