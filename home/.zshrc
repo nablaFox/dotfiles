@@ -15,7 +15,6 @@ export ZSH_THEME=theme
 plugins=(git)
 
 source "$ZSH/oh-my-zsh.sh"
-source "$ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
 
 # git
 alias gl="git log --oneline --graph --decorate"
@@ -48,14 +47,9 @@ alias cfz='nvim ~/.dotfiles/home/.zshrc && source ~/.zshrc'
 alias cfn='nvim ~/.dotfiles/home/.config/nvim'
 alias cfi='nvim ~/.dotfiles/home/.config/i3'
 
-# youtube
-alias ytdl="yt-dlp --compat-options youtube-dl -f 'bestvideo+bestaudio' -o '$HOME/Videos/Youtube/%(title)s.%(ext)s'"
-
-# TODO add function to download yt videos from segments and only audio
-
 # xclip
-alias xclipc="xclip -i -selection clip"
-alias xclipp="xclip -i selection clipbord -o >"
+alias xclipc='xclip -selection clipboard -i'
+alias xclipp='xclip -selection clipboard -o'
 
 # fzf
 alias cf='cd_fzf'
@@ -63,35 +57,35 @@ alias of='open_fzf'
 alias f='edit_fzf'
 
 cd_fzf() {
-    local DIR="${1:-.}"
-    local TARGET
-    TARGET=$(find "$DIR" -type d -printf '%P\n' | fzf) || return 1
-    cd "$DIR/$TARGET"
+  local DIR="${1:-.}"
+  local TARGET
+  TARGET=$(find "$DIR" -type d -printf '%P\n' | fzf) || return 1
+  cd "$DIR/$TARGET"
 }
 
 open_fzf() {
-    local DIR="${1:-.}"
-    local FILE
-    FILE=$(rg --files --hidden "$DIR" | fzf \
-        --preview="xdg-prog {}" \
-        --bind="ctrl-space:toggle-preview" \
-        --preview-window=up,15%) || return 1
+  local DIR="${1:-.}"
+  local FILE
+  FILE=$(rg --files --hidden "$DIR" | fzf \
+    --preview="xdg-prog {}" \
+    --bind="ctrl-space:toggle-preview" \
+    --preview-window=up,15%) || return 1
 
-    xdg-open "$FILE" &> /dev/null
+  xdg-open "$FILE" &> /dev/null
 }
 
 edit_fzf() {
-    local DIR="${1:-.}"
-    local SUDO="$([ "$(stat -c %U "$DIR")" = "root" ] && echo 'sudo' || echo '')"
-    local EDITOR="$([ "$SUDO" = "sudo" ] && echo 'sudoedit' || echo "${EDITOR:-vi}")"
-    local FILE
+  local DIR="${1:-.}"
+  local SUDO="$([ "$(stat -c %U "$DIR")" = "root" ] && echo 'sudo' || echo '')"
+  local EDITOR="$([ "$SUDO" = "sudo" ] && echo 'sudoedit' || echo "${EDITOR:-vi}")"
+  local FILE
 
-    FILE=$($SUDO rg --files --hidden "$DIR" | $SUDO fzf \
-        --preview="bat {}" \
-        --bind="ctrl-space:toggle-preview" \
-        --preview-window=:hidden) || return 1
+  FILE=$($SUDO rg --files --hidden "$DIR" | $SUDO fzf \
+    --preview="bat {}" \
+    --bind="ctrl-space:toggle-preview" \
+    --preview-window=:hidden) || return 1
 
-    ${EDITOR} "$FILE"
+  ${EDITOR} "$FILE"
 }
 
 source /usr/share/fzf/key-bindings.zsh
@@ -105,41 +99,69 @@ alias c="clear"
 
 alias help="cat ~/.zshrc | less"
 
-alias logout="killall -KILL -u $USER"
+alias logout='i3-msg exit'
 alias icat="kitten icat"
 
-bindkey -v
 alias disks="lsblk"
+alias size='du -sh --'
 
 alias ..="cd .."
 alias ....="cd ../.."
 alias ......="cd ../../.."
 alias ........="cd ../../../.."
 
+batteries() {
+  local d
+
+  for d in /sys/class/power_supply/*; do
+    [[ -f "$d/capacity_level" ]] || continue
+
+    local CAP=$(cat "$d/capacity_level")
+    local DEVICE=$(cat "$d/model_name")
+
+    echo "$DEVICE: $CAP"
+  done
+}
+
+export CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1
+
+typeset -U path PATH
+
+# vim mode
+bindkey -v
+KEYTIMEOUT=10
+
+# history
+HISTSIZE=100000
+SAVEHIST=100000
+
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt HIST_IGNORE_SPACE
+setopt HIST_REDUCE_BLANKS
+
 # custom scripts path
 export PATH=$PATH:~/.local/bin
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 
-export CRYPTOGRAPHY_OPENSSL_NO_LEGACY=1
-export PATH="/home/icecube/.pixi/bin:$PATH"
-
-[ -s "/home/icecube/.bun/_bun" ] && source "/home/icecube/.bun/_bun"
-
-# Haskell
-export PATH=$PATH:$HOME/.ghcup/bin/
-
-# C/C++
-export CC=/usr/bin/gcc
-export CXX=/usr/bin/g++
+[ -d "$BUN_INSTALL/bin" ] && export PATH="$BUN_INSTALL/bin:$PATH"
+[ -s "$BUN_INSTALL/_bun" ] && source "$BUN_INSTALL/_bun"
 
 # Rust
 export PATH="$HOME/.cargo/bin:$PATH"
 
+# Nim
+export PATH="$HOME/.nimble/bin:$PATH"
+
+# Haskell
+export PATH="$HOME/.ghcup/bin:$PATH"
+
 # local overrides
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
 
-# zsh syntax highlighting
+# zsh plugins
+source "$ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
 source "$ZSH/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh"

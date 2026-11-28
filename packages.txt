@@ -26,8 +26,9 @@ zsh-syntax-highlighting
 # terminal emulator
 kitty
 
-# python
+# dev tools
 python
+clang
 
 # top bar
 eww

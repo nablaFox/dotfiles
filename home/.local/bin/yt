@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+
+usage() {
+  printf '%s\n' 'Usage: yt URL [START-END] [--mp3|--mp4|--mkv|--webm]' \
+    'MP4 is the default. Use seconds, MM:SS, or HH:MM:SS for timestamps.'
+}
+
+die() {
+  printf 'yt: %s\n' "$1" >&2
+  exit 2
+}
+
+valid_range() {
+  local timestamp='(([0-9]+:){1,2}[0-5]?[0-9]|[0-9]+)(\.[0-9]+)?'
+  [[ $1 =~ ^$timestamp-$timestamp$ ]] || return 1
+  LC_ALL=C awk -v start="${1%-*}" -v end="${1#*-}" '
+    function seconds(time, fields, total, i, count) {
+      count = split(time, fields, ":")
+      for (i = 1; i <= count; i++)
+        total = total * 60 + fields[i]
+      return total
+    }
+    BEGIN { exit !(seconds(start) < seconds(end)) }
+  '
+}
+
+case ${1-} in
+  -h|--help) usage; exit 0 ;;
+  ''|-*) usage >&2; exit 2 ;;
+esac
+
+url=$1
+shift
+format=
+range=
+
+for arg; do
+  case $arg in
+    --mp3|--mp4|--mkv|--webm)
+      [[ -z $format ]] || die 'Choose one output format.'
+      format=${arg#--}
+      ;;
+    -*) die "Unknown option: $arg" ;;
+    *)
+      [[ -z $range ]] && valid_range "$arg" || die 'Expected one increasing range, e.g. 0:30-1:15.'
+      range=$arg
+      ;;
+  esac
+done
+
+format=${format:-mp4}
+ffmpeg_args='-abort_on empty_output_stream'
+
+case $format in
+  mp3) options=(-f 'ba/b' -x --audio-format mp3 --audio-quality 0) ;;
+  mp4) options=(-S 'vcodec:h264,acodec:aac' --merge-output-format mp4/mkv --recode-video mp4) ;;
+  mkv)
+    options=(--merge-output-format mkv --remux-video mkv)
+    ffmpeg_args+=' -f matroska'
+    ;;
+  webm) options=(-S 'vcodec:vp9,acodec:opus' --merge-output-format webm/mkv --recode-video webm) ;;
+esac
+
+filename="%(title).160B [%(id)s] [$format]"
+
+if [[ -n $range ]]; then
+  filename+=" [${range//:/_}]"
+  options+=(--download-sections "*$range" --force-keyframes-at-cuts)
+fi
+
+exec yt-dlp --ignore-config --no-playlist --paths . -o "$filename.%(ext)s" \
+  --downloader-args "ffmpeg_o:$ffmpeg_args" "${options[@]}" -- "$url"
