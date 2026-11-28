@@ -18,7 +18,6 @@ source "$ZSH/oh-my-zsh.sh"
 source "$ZSH/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
 
 # git
-alias g="git"
 alias gl="git log --oneline --graph --decorate"
 alias gad="git add --all"
 alias gcm="git commit -m"
@@ -64,25 +63,35 @@ alias of='open_fzf'
 alias f='edit_fzf'
 
 cd_fzf() {
-  local DIR="${1:-$HOME}"
-  local TARGET=$(find "$DIR" -type d -printf '%P\n' | fzf) || return 1
-  cd "$DIR/${TARGET}" 
+    local DIR="${1:-.}"
+    local TARGET
+    TARGET=$(find "$DIR" -type d -printf '%P\n' | fzf) || return 1
+    cd "$DIR/$TARGET"
 }
 
 open_fzf() {
-    local FILE=$(rg --files | fzf --preview="xdg-prog {}" --bind="ctrl-space:toggle-preview" --preview-window=up,15%)
-    [[ -z "$FILE" ]] || (xdg-open "$FILE" &> /dev/null)
+    local DIR="${1:-.}"
+    local FILE
+    FILE=$(rg --files --hidden "$DIR" | fzf \
+        --preview="xdg-prog {}" \
+        --bind="ctrl-space:toggle-preview" \
+        --preview-window=up,15%) || return 1
+
+    xdg-open "$FILE" &> /dev/null
 }
 
 edit_fzf() {
     local DIR="${1:-.}"
-
     local SUDO="$([ "$(stat -c %U "$DIR")" = "root" ] && echo 'sudo' || echo '')"
     local EDITOR="$([ "$SUDO" = "sudo" ] && echo 'sudoedit' || echo "${EDITOR:-vi}")"
+    local FILE
 
-    local FILE=$($SUDO rg --files --hidden "$DIR" | $SUDO fzf --preview="bat {}" --bind="ctrl-space:toggle-preview" --preview-window=:hidden)
+    FILE=$($SUDO rg --files --hidden "$DIR" | $SUDO fzf \
+        --preview="bat {}" \
+        --bind="ctrl-space:toggle-preview" \
+        --preview-window=:hidden) || return 1
 
-    [ -z "$FILE" ] || ${EDITOR} "$FILE"
+    ${EDITOR} "$FILE"
 }
 
 source /usr/share/fzf/key-bindings.zsh
