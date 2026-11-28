@@ -2,7 +2,11 @@
 
 (defwidget current-app []
 	(box :class "bar-wrapper current-app-icon"
-		(image :path {desktop.icon})))
+		(box :class "current-app-fallback"
+			:halign "center" :valign "center"
+			:visible {desktop.icon == ""})
+		(for path in {jq(desktop, '[.icon | select(length > 0)]')}
+			(image :path path))))
 
 (defwidget date []
 	(box :class "date bar-wrapper"

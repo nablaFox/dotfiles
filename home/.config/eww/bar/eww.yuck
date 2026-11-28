@@ -2,7 +2,7 @@
 (include "bar/center.yuck")
 (include "bar/right.yuck")
 
-(deflisten desktop :initial '{"workspaces":[],"icon":"bar/assets/icon_fallback.png"}'
+(deflisten desktop :initial '{"workspaces":[],"icon":""}'
 	"bar/scripts/desktop")
 
 (defwidget bar []

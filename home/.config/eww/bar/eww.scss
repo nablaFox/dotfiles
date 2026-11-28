@@ -59,8 +59,17 @@ button {
 }
 
 .current-app-icon {
+  min-width: 25px;
+  min-height: 25px;
   padding: 0 5px;
   border-radius: 10px;
+}
+
+.current-app-fallback {
+  min-width: 11px;
+  min-height: 11px;
+  border-radius: 50%;
+  background-color: $accent-2;
 }
 
 .date {

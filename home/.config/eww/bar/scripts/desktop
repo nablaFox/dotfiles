@@ -5,13 +5,14 @@ import json
 import os
 import sys
 from pathlib import Path
+from select import select
+from threading import Thread
 
 import i3ipc
 from PIL import Image
-from Xlib import Xatom, display, error
+from Xlib import X, Xatom, display, error
 
 ICON_SIZE = 25
-FALLBACK = Path(__file__).resolve().parents[1] / "assets/icon_fallback.png"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "eww/icons"
 
 
@@ -42,7 +43,7 @@ def icon_sizes(pixels):
 def cached_icon(data):
     icons = dict(icon_sizes(data))
     if not icons:
-        return FALLBACK
+        return ""
     size = min(icons, key=lambda s: (min(s) < ICON_SIZE, abs(max(s) - ICON_SIZE)))
     pixels = icons[size]
     path = CACHE / f"{size[0]}x{size[1]}-{hashlib.sha256(pixels).hexdigest()}.png"
@@ -53,31 +54,85 @@ def cached_icon(data):
         temp = path.with_suffix(f".{os.getpid()}.tmp")
         image.resize((ICON_SIZE, ICON_SIZE), Image.Resampling.LANCZOS).save(temp, "PNG")
         temp.replace(path)
-    return path
+    return str(path)
 
 
-def active_icon(i3):
-    focused = i3.get_tree().find_focused()
-    if focused and focused.window:
-        window = x11.create_resource_object("window", focused.window)
+def active_icon(window, icon_atom):
+    if window:
         try:
             prop = window.get_full_property(icon_atom, Xatom.CARDINAL)
             if prop and prop.format == 32:
                 return cached_icon(prop.value)
         except (error.BadWindow, OSError):
             pass
-    return FALLBACK
+    return ""
 
 
-def publish(i3, _):
-    state = {"workspaces": workspaces(i3), "icon": str(active_icon(i3))}
-    print(json.dumps(state), flush=True)
+def set_icon_watch(window, mask):
+    if window:
+        window.change_attributes(
+            event_mask=mask, onerror=error.CatchError(error.BadWindow)
+        )
 
 
-if __name__ == "__main__":
+def wait_for_change(i3_events, x11, window, icon_atom):
+    while True:
+        while x11.pending_events():
+            event = x11.next_event()
+            if (
+                event.type == X.PropertyNotify
+                and event.atom == icon_atom
+                and event.window == window
+            ):
+                return True
+
+        readable, _, _ = select((i3_events, x11), (), ())
+        if i3_events in readable:
+            return bool(os.read(i3_events, 4096))
+
+
+def main():
     x11 = display.Display()
     icon_atom = x11.intern_atom("_NET_WM_ICON")
     i3 = i3ipc.Connection(auto_reconnect=True)
+
+    i3_events, notify_fd = os.pipe2(os.O_NONBLOCK)
+
+    def on_i3_event(_connection, _event):
+        try:
+            os.write(notify_fd, b"\0")
+        except BlockingIOError:
+            pass
+
+    def listen_i3():
+        try:
+            i3.main()
+        finally:
+            os.close(notify_fd)
+
     for event in ("tick", "workspace", "window::focus", "window::close"):
-        i3.on(event, publish)
-    i3.main()
+        i3.on(event, on_i3_event)
+    Thread(target=listen_i3, daemon=True).start()
+
+    window = None
+    while wait_for_change(i3_events, x11, window, icon_atom):
+        workspace_states = workspaces(i3)
+        focused = i3.get_tree().find_focused()
+        active = None
+        if focused and focused.window:
+            active = x11.create_resource_object("window", focused.window)
+        if active != window:
+            set_icon_watch(window, X.NoEventMask)
+            set_icon_watch(active, X.PropertyChangeMask)
+            window = active
+            x11.flush()
+
+        state = {
+            "workspaces": workspace_states,
+            "icon": active_icon(window, icon_atom),
+        }
+        print(json.dumps(state), flush=True)
+
+
+if __name__ == "__main__":
+    main()
