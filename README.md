@@ -67,10 +67,10 @@ Setup clones this repo into `~/.dotfiles` and uses
 [GNU Stow](https://www.gnu.org/software/stow) to symlink 
 configs from `~/.dotfiles/home` into your home directory.
 
-To make these dotfiles your own and keep track of your changes follow these
+To make these dotfiles your own and track changes, follow these
 steps:
 
-1. Set your own remote:
+1. Set the remote:
 
 ```sh
 dots remote set-url origin git@github.com:you/dotfiles.git
@@ -93,8 +93,8 @@ dots push origin main
 4. Set `REPO` in [`install.sh`](install.sh) to `you/dotfiles`, then commit and push.
    For fresh installs, run [this command](#installation) with your repo in its URL.
 
-If you already have a working installation and just want to restore your config
-files, clone and stow them:
+If you already have a working installation and just want to restore configs,
+clone and stow them:
 
 ```sh
 git clone git@github.com:you/dotfiles.git ~/.dotfiles
@@ -102,7 +102,7 @@ stow --dir="$HOME/.dotfiles" --target="$HOME" home
 ```
 
 `dots` is short for `git -C "$HOME/.dotfiles"`. See all aliases in `~/.zshrc`
-(or run `cfz`).
+or run `cfz`.
 
 ### Credits
 
